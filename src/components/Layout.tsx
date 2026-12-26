@@ -16,6 +16,7 @@ export function Layout() {
             {t('navToday')}
           </NavLink>
           <NavLink to="/people">{t('navPeople')}</NavLink>
+          <NavLink to="/calendar">{t('navCalendar')}</NavLink>
           <NavLink to="/about">{t('navAbout')}</NavLink>
         </nav>
         <label className="lang">
