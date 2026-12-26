@@ -29,6 +29,14 @@ const renderApp = (path = '/') =>
   )
 
 describe('App', () => {
+  it('moves focus to the first invalid field when saving fails', async () => {
+    const user = userEvent.setup()
+    renderApp('/people/new')
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
+    expect(screen.getByLabelText('Name')).toHaveFocus()
+    expect(screen.getByLabelText('Name')).toHaveAccessibleDescription('This field is required.')
+  })
+
   it('shows the disclaimer until it is accepted', async () => {
     const user = userEvent.setup()
     renderApp()

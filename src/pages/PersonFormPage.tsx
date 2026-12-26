@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Field } from '../components/Field'
+import { useFocusFirstError } from '../components/useFocusFirstError'
 import { errorMessageKey } from '../components/errorMessage'
 import { useRepository } from '../db/RepositoryContext'
 import type { Person, PersonInput } from '../db/types'
@@ -29,6 +30,7 @@ function PersonForm({ person }: { person?: Person }) {
     pharmacy: person?.pharmacy ?? '',
   })
   const [errors, setErrors] = useState<FieldErrors<PersonInput>>({})
+  const formRef = useFocusFirstError(errors)
   const set = (key: keyof PersonInput) => (e: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [key]: e.target.value }))
   const err = (key: keyof PersonInput) => {
@@ -58,7 +60,7 @@ function PersonForm({ person }: { person?: Person }) {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="form">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="form">
       <h1>{person ? t('editPerson') : t('addPerson')}</h1>
       <Field label={t('personName')} value={values.name} onChange={set('name')} error={err('name')} autoComplete="off" />
       <Field label={`${t('gpSurgery')} (${t('optional')})`} value={values.gpSurgery} onChange={set('gpSurgery')} />

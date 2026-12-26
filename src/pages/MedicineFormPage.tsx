@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Field } from '../components/Field'
+import { useFocusFirstError } from '../components/useFocusFirstError'
 import { errorMessageKey, parseDecimal } from '../components/errorMessage'
 import { useRepository } from '../db/RepositoryContext'
 import type { Medicine, MedicineInput } from '../db/types'
@@ -44,6 +45,7 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
     notes: medicine?.notes ?? '',
   })
   const [errors, setErrors] = useState<FieldErrors<MedicineInput>>({})
+  const formRef = useFocusFirstError(errors)
   const set = (key: keyof FormValues) => (e: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [key]: e.target.value }))
   const err = (key: keyof MedicineInput) => {
@@ -79,7 +81,7 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="form">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="form">
       <h1>{medicine ? t('editMedicine') : t('addMedicine')}</h1>
       <Field label={t('medicineName')} value={values.name} onChange={set('name')} error={err('name')} autoComplete="off" />
       <Field label={`${t('strength')} (${t('optional')})`} hint={t('strengthHint')} value={values.strength} onChange={set('strength')} />
