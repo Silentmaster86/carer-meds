@@ -17,10 +17,10 @@ test('a carer adds a person and a medicine, and the data survives a reload', asy
   await page.getByLabel('Units per day (as prescribed)').fill('1')
   await page.getByLabel('Units in stock').fill('28')
   await page.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('link', { name: /Ramipril 5 mg/ })).toContainText('28 in stock on')
+  await expect(page.getByRole('article', { name: /Ramipril 5 mg/ })).toContainText('28 in stock on')
 
   await page.reload()
-  await expect(page.getByRole('link', { name: /Ramipril 5 mg/ })).toBeVisible()
+  await expect(page.getByRole('article', { name: /Ramipril 5 mg/ })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Before you start' })).toHaveCount(0)
 
   const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -28,7 +28,7 @@ test('a carer adds a person and a medicine, and the data survives a reload', asy
 })
 
 test('switching to Polish translates the interface and is remembered', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/people')
   await page.getByRole('combobox', { name: 'Language' }).selectOption('pl')
   await expect(page.getByRole('heading', { name: 'Osoby pod Twoją opieką' })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
@@ -44,4 +44,32 @@ test('deleting a person asks for confirmation and removes their medicines', asyn
   page.once('dialog', (dialog) => dialog.accept())
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('No one added yet.')).toBeVisible()
+})
+
+test('Today shows what to reorder and a pharmacy collection tops up the stock', async ({ page }) => {
+  await page.goto('/people/new')
+  await page.getByLabel('Name').fill('Mum')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('link', { name: 'Add medicine' }).click()
+  await page.getByLabel('Medicine name').fill('Ramipril')
+  await page.getByLabel('Units per day (as prescribed)').fill('1')
+  await page.getByLabel('Units in stock').fill('2')
+  await page.getByRole('button', { name: 'Save' }).click()
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Today' }).click()
+  const now = page.getByRole('region', { name: 'Reorder now' })
+  await expect(now.getByRole('article', { name: 'Ramipril' })).toContainText('Reorder now')
+  await now.getByRole('link', { name: 'Record collection: Ramipril' }).click()
+
+  await page.getByLabel('Units collected').fill('28')
+  await expect(page.getByText('Stock after this collection: 30')).toBeVisible()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('article', { name: 'Ramipril' })).toContainText('30 in stock on')
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Today' }).click()
+  await expect(page.getByRole('region', { name: 'Enough stock' }).getByRole('article', { name: 'Ramipril' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Reorder now' })).toContainText('Nothing needs reordering today.')
+
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(width).toBeLessThanOrEqual(0)
 })

@@ -56,7 +56,7 @@ function PersonForm({ person }: { person?: Person }) {
   async function onDelete() {
     if (!person || !window.confirm(t('deletePersonConfirm', { name: person.name }))) return
     await repo.deletePerson(person.id)
-    navigate('/')
+    navigate('/people')
   }
 
   return (
@@ -67,7 +67,7 @@ function PersonForm({ person }: { person?: Person }) {
       <Field label={`${t('pharmacy')} (${t('optional')})`} value={values.pharmacy} onChange={set('pharmacy')} />
       <div className="actions">
         <button type="submit">{t('save')}</button>
-        <Link to={person ? `/people/${person.id}` : '/'}>{t('cancel')}</Link>
+        <Link to={person ? `/people/${person.id}` : '/people'}>{t('cancel')}</Link>
         {person && (
           <button type="button" className="danger" onClick={onDelete}>
             {t('delete')}

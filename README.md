@@ -1,12 +1,21 @@
 # Carer Meds
 
-A local-first Progressive Web App for people who look after someone else's medicines. Keep a list of medicines for each person you care for, record how much is left and (next stages) see when each runs out and when to reorder a repeat prescription.
+A local-first Progressive Web App for people who look after someone else's medicines. Keep a list of medicines for each person you care for, record how much is left, see when each runs out and when to reorder a repeat prescription, and log pharmacy collections.
 
 **Not a medical device.** The app does not give medical advice, check interactions or calculate doses. It only stores what the user copies from the prescription.
 
 ## Status
 
-Stage 1 of 4: people and medicines, offline storage, English and Polish UI, installable PWA.
+Stage 2 of 4: people and medicines, run-out and reorder dates, a "Today" screen, pharmacy collections, offline storage, English and Polish UI, installable PWA.
+
+## How the dates are worked out
+
+- **Runs out on** = date the stock was counted + whole days the stock covers (`floor(stock ÷ units per day)`).
+- **Order repeat prescription by** = run-out date − the reorder lead time set for that medicine (0–60 days).
+- **Status:** *out of stock* from the run-out date, *reorder now* from the reorder date, *reorder soon* within 7 days of it, otherwise *enough stock*.
+- **Pharmacy collection:** the estimated stock on the collection day plus the units collected becomes the new stock count.
+
+These are stock-keeping estimates from the numbers the user entered, not clinical advice.
 
 | Stage | Scope |
 |---|---|

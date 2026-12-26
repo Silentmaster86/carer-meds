@@ -20,5 +20,15 @@ export interface Medicine {
   createdAt: string
 }
 
+export interface Collection {
+  id: string
+  medicineId: string
+  personId: string
+  collectedOn: string
+  units: number
+  createdAt: string
+}
+
 export type PersonInput = Pick<Person, 'name' | 'gpSurgery' | 'pharmacy'>
 export type MedicineInput = Omit<Medicine, 'id' | 'personId' | 'createdAt'>
+export type CollectionInput = Pick<Collection, 'collectedOn' | 'units'>

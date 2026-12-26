@@ -13,8 +13,9 @@ export function Layout() {
         </NavLink>
         <nav aria-label="Main">
           <NavLink to="/" end>
-            {t('navPeople')}
+            {t('navToday')}
           </NavLink>
+          <NavLink to="/people">{t('navPeople')}</NavLink>
           <NavLink to="/about">{t('navAbout')}</NavLink>
         </nav>
         <label className="lang">
