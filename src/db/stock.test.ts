@@ -28,6 +28,13 @@ describe('forecast', () => {
     expect(forecast({ ...ramipril, unitsPerDay: 2, stockUnits: 5 }, '2026-12-01').runsOutOn).toBe('2026-12-03')
   })
 
+  it('caps the run-out date at 100 years for tiny daily amounts', () => {
+    expect(forecast({ ...ramipril, unitsPerDay: 0.0000001, stockUnits: 30 }, '2026-12-01')).toMatchObject({
+      runsOutOn: '2126-11-07',
+      status: 'ok',
+    })
+  })
+
   it('moves from ok to soon, reorder and out as the days pass', () => {
     expect(forecast(ramipril, '2026-12-14').status).toBe('ok')
     expect(forecast(ramipril, '2026-12-15').status).toBe('soon')

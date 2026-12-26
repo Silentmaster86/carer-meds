@@ -10,6 +10,7 @@ export interface StockForecast {
 }
 
 export const SOON_DAYS = 7
+const MAX_DAYS_COVERED = 36_500
 
 const DAY_MS = 86_400_000
 const toUtc = (iso: string) => Date.parse(`${iso}T00:00:00Z`)
@@ -28,7 +29,7 @@ export function stockOn(medicine: StockFields, date: string): number {
 }
 
 export function forecast(medicine: StockFields, today: string): StockForecast {
-  const daysCovered = Math.floor(medicine.stockUnits / medicine.unitsPerDay + 1e-9)
+  const daysCovered = Math.min(MAX_DAYS_COVERED, Math.floor(medicine.stockUnits / medicine.unitsPerDay + 1e-9))
   const runsOutOn = addDays(medicine.stockCountedOn, daysCovered)
   const reorderOn = addDays(runsOutOn, -medicine.reorderLeadDays)
   const status: StockStatus =
