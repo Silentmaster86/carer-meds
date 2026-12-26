@@ -1,4 +1,4 @@
-import type { MedicineInput, PersonInput } from './types'
+import type { CollectionInput, MedicineInput, PersonInput } from './types'
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>
 
@@ -25,6 +25,19 @@ export function validateMedicine(input: MedicineInput, today = todayIso()): Fiel
     errors.reorderLeadDays = 'leadDays'
   if (!isIsoDate(input.stockCountedOn)) errors.stockCountedOn = 'date'
   else if (input.stockCountedOn > today) errors.stockCountedOn = 'future'
+  return errors
+}
+
+export function validateCollection(
+  input: CollectionInput,
+  stockCountedOn: string,
+  today = todayIso(),
+): FieldErrors<CollectionInput> {
+  const errors: FieldErrors<CollectionInput> = {}
+  if (!Number.isFinite(input.units) || input.units <= 0) errors.units = 'positive'
+  if (!isIsoDate(input.collectedOn)) errors.collectedOn = 'date'
+  else if (input.collectedOn > today) errors.collectedOn = 'future'
+  else if (input.collectedOn < stockCountedOn) errors.collectedOn = 'beforeCount'
   return errors
 }
 

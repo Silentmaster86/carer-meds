@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MedicineInput } from './types'
-import { todayIso, validateMedicine, validatePerson } from './validation'
+import { todayIso, validateCollection, validateMedicine, validatePerson } from './validation'
 
 const valid: MedicineInput = {
   name: 'Metformin',
@@ -45,5 +45,27 @@ describe('validateMedicine', () => {
 describe('todayIso', () => {
   it('uses the local calendar date', () => {
     expect(todayIso(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05')
+  })
+})
+
+describe('validateCollection', () => {
+  const ok = { collectedOn: '2026-12-22', units: 28 }
+
+  it('accepts a positive number of units between the last count and today', () => {
+    expect(validateCollection(ok, '2026-12-20', '2026-12-25')).toEqual({})
+    expect(validateCollection({ ...ok, collectedOn: '2026-12-20', units: 0.5 }, '2026-12-20', '2026-12-25')).toEqual({})
+  })
+
+  it('rejects zero, negative or missing units', () => {
+    for (const units of [0, -1, Number.NaN])
+      expect(validateCollection({ ...ok, units }, '2026-12-20', '2026-12-25')).toEqual({ units: 'positive' })
+  })
+
+  it('rejects invalid, future or pre-count dates', () => {
+    expect(validateCollection({ ...ok, collectedOn: '' }, '2026-12-20', '2026-12-25')).toEqual({ collectedOn: 'date' })
+    expect(validateCollection({ ...ok, collectedOn: '2026-12-26' }, '2026-12-20', '2026-12-25')).toEqual({ collectedOn: 'future' })
+    expect(validateCollection({ ...ok, collectedOn: '2026-12-19' }, '2026-12-20', '2026-12-25')).toEqual({
+      collectedOn: 'beforeCount',
+    })
   })
 })
