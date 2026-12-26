@@ -1,3 +1,33 @@
 # Carer Meds
 
-Local-first PWA for carers to track medicine stock and repeat-prescription reorder dates.
+A local-first Progressive Web App for people who look after someone else's medicines. Keep a list of medicines for each person you care for, record how much is left and (next stages) see when each runs out and when to reorder a repeat prescription.
+
+**Not a medical device.** The app does not give medical advice, check interactions or calculate doses. It only stores what the user copies from the prescription.
+
+## Status
+
+Stage 1 of 4: people and medicines, offline storage, English and Polish UI, installable PWA.
+
+| Stage | Scope |
+|---|---|
+| 1 | Project setup, CI, PWA, people and medicines |
+| 2 | Run-out and reorder dates, "Today" screen, pharmacy collections |
+| 3 | Calendar, `.ics` export, medicine list for the GP |
+| 4 | Mobile testing, deployment, case-study README |
+
+## Privacy
+
+All data is stored in the browser's IndexedDB on the user's device. There is no backend and nothing is sent to a server. Clearing browser data deletes it.
+
+## Tech
+
+React 19, TypeScript, Vite, React Router, Dexie (IndexedDB), vite-plugin-pwa, Vitest + Testing Library, Playwright (desktop and mobile), GitHub Actions.
+
+## Run locally
+
+```bash
+npm ci
+npm run dev        # http://localhost:5173
+npm run check      # lint, unit tests, type check and build
+npm run test:e2e   # Playwright (needs `npx playwright install chromium` once)
+```
