@@ -10,6 +10,7 @@ describe('parseDecimal', () => {
   it('reads a comma as the decimal separator otherwise', () => {
     expect(parseDecimal('1,024', 'pl')).toBe(1.024)
     expect(parseDecimal('0,5', 'en')).toBe(0.5)
+    expect(parseDecimal('0,125', 'en')).toBe(0.125)
     expect(parseDecimal(' 28 ', 'pl')).toBe(28)
   })
 

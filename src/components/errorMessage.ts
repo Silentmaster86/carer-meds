@@ -11,7 +11,7 @@ const keys: Record<string, MessageKey> = {
 
 export const errorMessageKey = (code: string | undefined): MessageKey | undefined => (code ? keys[code] : undefined)
 
-const englishGrouping = /^\d{1,3}(,\d{3})+(\.\d+)?$/
+const englishGrouping = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/
 
 export function parseDecimal(value: string, lang: Language): number {
   const trimmed = value.trim()
