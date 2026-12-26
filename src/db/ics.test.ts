@@ -11,7 +11,6 @@ describe('buildIcs', () => {
       'VERSION:2.0',
       'PRODID:-//Carer Meds//EN',
       'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
       'BEGIN:VEVENT',
       'UID:m1-reorder@carer-meds',
       'DTSTAMP:20261226T101530Z',
