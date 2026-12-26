@@ -68,5 +68,8 @@ describe('detectLanguage', () => {
     expect(detectLanguage('en', ['pl-PL'])).toBe('en')
     expect(detectLanguage(null, ['pl-PL', 'en'])).toBe('pl')
     expect(detectLanguage('de', ['en-GB'])).toBe('en')
+    expect(detectLanguage(null, ['en-GB', 'pl-PL'])).toBe('en')
+    expect(detectLanguage(null, ['de-DE', 'pl'])).toBe('pl')
+    expect(detectLanguage(null, ['de-DE'])).toBe('en')
   })
 })

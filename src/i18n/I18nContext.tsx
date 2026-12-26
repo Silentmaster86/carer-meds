@@ -15,7 +15,11 @@ const I18nContext = createContext<I18nValue | null>(null)
 
 export function detectLanguage(stored: string | null, browser: readonly string[]): Language {
   if (stored && (languages as readonly string[]).includes(stored)) return stored as Language
-  return browser.some((l) => l.toLowerCase().startsWith('pl')) ? 'pl' : 'en'
+  for (const tag of browser) {
+    const base = tag.toLowerCase().split('-')[0]
+    if ((languages as readonly string[]).includes(base)) return base as Language
+  }
+  return 'en'
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
