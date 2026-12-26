@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -83,12 +83,15 @@ describe('App', () => {
     await user.type(screen.getByLabelText('Units per day (as prescribed)'), '2')
     await user.type(screen.getByLabelText('Units in stock'), '56')
     await user.click(screen.getByRole('button', { name: 'Add time' }))
+    expect(screen.getByLabelText('Time 1')).toHaveValue('')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(screen.getByLabelText('Time 1')).toHaveFocus()
+    expect(screen.getByText('Enter each time once, as HH:MM.')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Time 1'), { target: { value: '13:00' } })
     await user.click(screen.getByRole('button', { name: 'Add time' }))
-    expect(screen.getByLabelText('Time 1')).toHaveValue('08:00')
-    expect(screen.getByLabelText('Time 2')).toHaveValue('13:00')
-    await user.click(screen.getByRole('button', { name: 'Remove time 13:00' }))
+    fireEvent.change(screen.getByLabelText('Time 2'), { target: { value: '08:00' } })
     await user.click(screen.getByRole('button', { name: 'Add time' }))
-    expect(screen.getByLabelText('Time 2')).toHaveValue('13:00')
+    await user.click(screen.getByRole('button', { name: 'Remove time 3' }))
     await user.click(screen.getByRole('button', { name: 'Save' }))
 
     const card = await screen.findByRole('article', { name: 'Metformin' })

@@ -129,7 +129,7 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
             <button
               type="button"
               className="secondary"
-              aria-label={t('removeDoseTime', { time })}
+              aria-label={t('removeDoseTime', { n: i + 1 })}
               onClick={() => setTimes((list) => list.filter((_, j) => j !== i))}
             >
               {t('remove')}
@@ -140,7 +140,7 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
         <button
           type="button"
           className="secondary add-time"
-          onClick={() => setTimes((list) => [...list, ['08:00', '13:00', '18:00', '22:00'].find((x) => !list.includes(x)) ?? '12:00'])}
+          onClick={() => setTimes((list) => [...list, ''])}
         >
           {t('addDoseTime')}
         </button>
