@@ -1,8 +1,10 @@
 import type { CarerMedsDb } from './db'
 import { stockOn } from './stock'
-import type { Collection, CollectionInput, Medicine, MedicineInput, Person, PersonInput } from './types'
+import type { Collection, CollectionInput, Dose, Medicine, MedicineInput, Person, PersonInput } from './types'
 
 const now = () => new Date().toISOString()
+
+export const doseId = (medicineId: string, date: string, time: string) => `${medicineId}|${date}|${time}`
 
 export function createRepository(db: CarerMedsDb) {
   return {
@@ -17,7 +19,8 @@ export function createRepository(db: CarerMedsDb) {
     },
 
     async deletePerson(id: string): Promise<void> {
-      await db.transaction('rw', db.people, db.medicines, db.collections, async () => {
+      await db.transaction('rw', [db.people, db.medicines, db.collections, db.doses], async () => {
+        await db.doses.where('personId').equals(id).delete()
         await db.collections.where('personId').equals(id).delete()
         await db.medicines.where('personId').equals(id).delete()
         await db.people.delete(id)
@@ -38,10 +41,29 @@ export function createRepository(db: CarerMedsDb) {
     },
 
     async deleteMedicine(id: string): Promise<void> {
-      await db.transaction('rw', db.medicines, db.collections, async () => {
+      await db.transaction('rw', db.medicines, db.collections, db.doses, async () => {
+        await db.doses.where('medicineId').equals(id).delete()
         await db.collections.where('medicineId').equals(id).delete()
         await db.medicines.delete(id)
       })
+    },
+
+    async setDoseTaken(medicineId: string, date: string, time: string, taken: boolean): Promise<void> {
+      const id = doseId(medicineId, date, time)
+      if (!taken) {
+        await db.doses.delete(id)
+        return
+      }
+      await db.transaction('rw', db.medicines, db.doses, async () => {
+        const medicine = await db.medicines.get(medicineId)
+        if (!medicine) throw new Error(`Unknown medicine ${medicineId}`)
+        const dose: Dose = { id, medicineId, personId: medicine.personId, date, time, takenAt: now() }
+        await db.doses.put(dose)
+      })
+    },
+
+    listDosesOn(date: string): Promise<Dose[]> {
+      return db.doses.where('date').equals(date).toArray()
     },
 
     async recordCollection(medicineId: string, input: CollectionInput): Promise<Collection> {

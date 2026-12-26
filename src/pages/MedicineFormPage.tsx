@@ -44,6 +44,7 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
     reorderLeadDays: String(medicine?.reorderLeadDays ?? 7),
     notes: medicine?.notes ?? '',
   })
+  const [times, setTimes] = useState<string[]>(medicine?.doseTimes ?? [])
   const [errors, setErrors] = useState<FieldErrors<MedicineInput>>({})
   const formRef = useFocusFirstError(errors)
   const set = (key: keyof FormValues) => (e: { target: { value: string } }) =>
@@ -65,6 +66,7 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
       stockCountedOn: values.stockCountedOn,
       reorderLeadDays: parseDecimal(values.reorderLeadDays, lang),
       notes: values.notes.trim(),
+      doseTimes: [...times].sort(),
     }
     const found = validateMedicine(input)
     setErrors(found)
@@ -110,6 +112,39 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
         onChange={set('reorderLeadDays')}
         error={err('reorderLeadDays')}
       />
+      <fieldset className="field">
+        <legend>
+          {t('doseTimes')} ({t('optional')})
+        </legend>
+        <p className="hint">{t('doseTimesHint')}</p>
+        {times.map((time, i) => (
+          <div className="time-row" key={i}>
+            <input
+              type="time"
+              aria-label={t('doseTimeN', { n: i + 1 })}
+              aria-invalid={errors.doseTimes ? true : undefined}
+              value={time}
+              onChange={(e) => setTimes((list) => list.map((x, j) => (j === i ? e.target.value : x)))}
+            />
+            <button
+              type="button"
+              className="secondary"
+              aria-label={t('removeDoseTime', { n: i + 1 })}
+              onClick={() => setTimes((list) => list.filter((_, j) => j !== i))}
+            >
+              {t('remove')}
+            </button>
+          </div>
+        ))}
+        {err('doseTimes') && <p className="error">{err('doseTimes')}</p>}
+        <button
+          type="button"
+          className="secondary add-time"
+          onClick={() => setTimes((list) => [...list, ''])}
+        >
+          {t('addDoseTime')}
+        </button>
+      </fieldset>
       <Field label={`${t('notes')} (${t('optional')})`} value={values.notes} onChange={set('notes')} />
       <div className="actions">
         <button type="submit">{t('save')}</button>

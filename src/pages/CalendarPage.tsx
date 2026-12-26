@@ -2,10 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useRepository } from '../db/RepositoryContext'
 import { upcomingEntries, type CalendarEntry } from '../db/calendar'
 import { buildIcs } from '../db/ics'
+import type { Medicine } from '../db/types'
 import { todayIso } from '../db/validation'
 import { useI18n } from '../i18n/I18nContext'
 
-const titleOf = (e: CalendarEntry) => [e.medicine.name, e.medicine.strength].filter(Boolean).join(' ')
+const titleOf = (m: Medicine) => [m.name, m.strength].filter(Boolean).join(' ')
 
 function download(filename: string, content: string) {
   const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }))
@@ -29,26 +30,36 @@ export function CalendarPage() {
   for (const e of entries) months.set(e.date.slice(0, 7), [...(months.get(e.date.slice(0, 7)) ?? []), e])
 
   const reorders = entries.filter((e) => e.kind === 'reorder')
+  const doseEvents = data.medicines.flatMap((m) =>
+    (m.doseTimes ?? []).map((time) => ({
+      uid: `${m.id}-dose-${time.replace(':', '')}@carer-meds`,
+      date: today,
+      time,
+      daily: true,
+      summary: t('icsDoseSummary', { medicine: titleOf(m), person: names.get(m.personId) ?? '' }),
+      description: t('icsDoseDescription'),
+    })),
+  )
 
   function exportIcs() {
     const events = reorders.map((e) => ({
         uid: `${e.medicine.id}-reorder@carer-meds`,
         date: e.date,
-        summary: t('icsSummary', { medicine: titleOf(e), person: names.get(e.medicine.personId) ?? '' }),
+        summary: t('icsSummary', { medicine: titleOf(e.medicine), person: names.get(e.medicine.personId) ?? '' }),
         description: t('icsDescription', { date: formatDate(e.runsOutOn) }),
       }))
-    download('carer-meds-reminders.ics', buildIcs(events))
+    download('carer-meds-reminders.ics', buildIcs([...events, ...doseEvents]))
   }
 
   return (
     <section>
       <h1>{t('calendarTitle')}</h1>
-      {entries.length === 0 ? (
+      {entries.length === 0 && doseEvents.length === 0 ? (
         <p className="empty">{t('calendarEmpty')}</p>
       ) : (
         <>
           <p className="hint">{t('calendarIntro')}</p>
-          {reorders.length > 0 && (
+          {reorders.length + doseEvents.length > 0 && (
             <>
               <div className="actions">
                 <button type="button" onClick={exportIcs}>
@@ -66,7 +77,7 @@ export function CalendarPage() {
                   <li key={`${e.medicine.id}-${e.kind}`}>
                     <time dateTime={e.date}>{formatDate(e.date)}</time>
                     <div>
-                      {t(e.kind === 'reorder' ? 'calendarReorder' : 'calendarRunsOut', { medicine: titleOf(e) })}
+                      {t(e.kind === 'reorder' ? 'calendarReorder' : 'calendarRunsOut', { medicine: titleOf(e.medicine) })}
                       <span>{names.get(e.medicine.personId)}</span>
                     </div>
                   </li>

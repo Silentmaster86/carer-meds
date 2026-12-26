@@ -25,6 +25,9 @@ export function validateMedicine(input: MedicineInput, today = todayIso()): Fiel
     errors.reorderLeadDays = 'leadDays'
   if (!isIsoDate(input.stockCountedOn)) errors.stockCountedOn = 'date'
   else if (input.stockCountedOn > today) errors.stockCountedOn = 'future'
+  const times = input.doseTimes ?? []
+  if (times.some((t) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) || new Set(times).size !== times.length)
+    errors.doseTimes = 'times'
   return errors
 }
 

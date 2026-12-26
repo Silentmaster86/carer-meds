@@ -40,6 +40,15 @@ describe('validateMedicine', () => {
   ] as const)('rejects invalid %s', (field, patch, code) => {
     expect(validateMedicine({ ...valid, ...patch }, today)).toEqual({ [field]: code })
   })
+
+  it('accepts dose times entered once each as HH:MM', () => {
+    expect(validateMedicine({ ...valid, doseTimes: ['08:00', '20:30'] }, today)).toEqual({})
+    expect(validateMedicine({ ...valid, doseTimes: [] }, today)).toEqual({})
+  })
+
+  it.each([[['8:00']], [['24:00']], [['']], [['08:00', '08:00']]])('rejects dose times %j', (doseTimes) => {
+    expect(validateMedicine({ ...valid, doseTimes }, today)).toEqual({ doseTimes: 'times' })
+  })
 })
 
 describe('todayIso', () => {
