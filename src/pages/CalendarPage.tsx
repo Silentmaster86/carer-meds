@@ -28,10 +28,10 @@ export function CalendarPage() {
   const months = new Map<string, CalendarEntry[]>()
   for (const e of entries) months.set(e.date.slice(0, 7), [...(months.get(e.date.slice(0, 7)) ?? []), e])
 
+  const reorders = entries.filter((e) => e.kind === 'reorder')
+
   function exportIcs() {
-    const events = entries
-      .filter((e) => e.kind === 'reorder')
-      .map((e) => ({
+    const events = reorders.map((e) => ({
         uid: `${e.medicine.id}-reorder@carer-meds`,
         date: e.date,
         summary: t('icsSummary', { medicine: titleOf(e), person: names.get(e.medicine.personId) ?? '' }),
@@ -48,12 +48,16 @@ export function CalendarPage() {
       ) : (
         <>
           <p className="hint">{t('calendarIntro')}</p>
-          <div className="actions">
-            <button type="button" onClick={exportIcs}>
-              {t('downloadIcs')}
-            </button>
-          </div>
-          <p className="hint">{t('downloadIcsHint')}</p>
+          {reorders.length > 0 && (
+            <>
+              <div className="actions">
+                <button type="button" onClick={exportIcs}>
+                  {t('downloadIcs')}
+                </button>
+              </div>
+              <p className="hint">{t('downloadIcsHint')}</p>
+            </>
+          )}
           {[...months].map(([month, list]) => (
             <section key={month} aria-labelledby={`month-${month}`}>
               <h2 id={`month-${month}`}>{formatMonth(`${month}-01`)}</h2>

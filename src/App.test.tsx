@@ -150,6 +150,16 @@ describe('Calendar and GP list', () => {
     expect(screen.getByRole('button', { name: 'Download calendar file (.ics)' })).toBeInTheDocument()
   })
 
+  it('hides the .ics download when only run-out dates remain', async () => {
+    const repo = createRepository(db)
+    const mum = await repo.addPerson({ name: 'Mum', gpSurgery: '', pharmacy: '' })
+    await repo.addMedicine(mum.id, { ...medicine('Ramipril', 0), stockUnits: 0 })
+    renderApp('/calendar')
+
+    expect(await screen.findByText('Runs out: Ramipril')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Download calendar file (.ics)' })).toBeNull()
+  })
+
   it('shows a printable list of medicines as entered', async () => {
     const repo = createRepository(db)
     const mum = await repo.addPerson({ name: 'Mum', gpSurgery: 'Riverside Surgery', pharmacy: '' })
