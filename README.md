@@ -2,6 +2,8 @@
 
 A local-first Progressive Web App for people who look after someone else's medicines. A carer keeps a list of medicines for each person (Mum, Dad, a client), sees when each one runs out and when to order the repeat prescription, logs pharmacy collections, adds reorder reminders to the phone calendar and prints a medicine list for the GP.
 
+**Live app:** https://carer-meds.netlify.app (open it on a phone and choose *Add to Home screen*)
+
 **Not a medical device.** The app does not give medical advice, check interactions or calculate doses. It only stores what the user copies from the prescription label and does stock-keeping arithmetic on it.
 
 | Today (phone) | Pharmacy collection | Calendar | List for the GP |
