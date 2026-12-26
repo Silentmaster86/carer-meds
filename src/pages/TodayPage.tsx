@@ -70,10 +70,12 @@ export function TodayPage() {
                           checked={ticked[id] ?? taken.has(id)}
                           onChange={(e) => {
                             const checked = e.target.checked
-                            setTicked((s) => ({ ...s, [id]: checked }))
+                            const date = todayIso()
+                            const key = doseId(medicine.id, date, time)
+                            setTicked((s) => ({ ...s, [key]: checked }))
                             repo
-                              .setDoseTaken(medicine.id, today, time, checked)
-                              .catch(() => setTicked((s) => ({ ...s, [id]: !checked })))
+                              .setDoseTaken(medicine.id, date, time, checked)
+                              .catch(() => setTicked((s) => ({ ...s, [key]: !checked })))
                           }}
                         />
                         <time>{time}</time>
