@@ -1,4 +1,4 @@
-import type { MessageKey } from '../i18n/messages'
+import type { Language, MessageKey } from '../i18n/messages'
 
 const keys: Record<string, MessageKey> = {
   required: 'errorRequired',
@@ -11,4 +11,11 @@ const keys: Record<string, MessageKey> = {
 
 export const errorMessageKey = (code: string | undefined): MessageKey | undefined => (code ? keys[code] : undefined)
 
-export const parseDecimal = (value: string): number => (value.trim() === '' ? Number.NaN : Number(value.replace(',', '.')))
+const englishGrouping = /^\d{1,3}(,\d{3})+(\.\d+)?$/
+
+export function parseDecimal(value: string, lang: Language): number {
+  const trimmed = value.trim()
+  if (trimmed === '') return Number.NaN
+  if (lang === 'en' && englishGrouping.test(trimmed)) return Number(trimmed.replaceAll(',', ''))
+  return Number(trimmed.replace(',', '.'))
+}

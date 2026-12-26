@@ -31,7 +31,7 @@ type FormValues = Record<'name' | 'strength' | 'form' | 'unitsPerDay' | 'stockUn
 
 function MedicineForm({ personId, medicine }: { personId: string; medicine?: Medicine }) {
   const { repo } = useRepository()
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const navigate = useNavigate()
   const [values, setValues] = useState<FormValues>({
     name: medicine?.name ?? '',
@@ -58,10 +58,10 @@ function MedicineForm({ personId, medicine }: { personId: string; medicine?: Med
       name: values.name.trim(),
       strength: values.strength.trim(),
       form: values.form.trim(),
-      unitsPerDay: parseDecimal(values.unitsPerDay),
-      stockUnits: parseDecimal(values.stockUnits),
+      unitsPerDay: parseDecimal(values.unitsPerDay, lang),
+      stockUnits: parseDecimal(values.stockUnits, lang),
       stockCountedOn: values.stockCountedOn,
-      reorderLeadDays: parseDecimal(values.reorderLeadDays),
+      reorderLeadDays: parseDecimal(values.reorderLeadDays, lang),
       notes: values.notes.trim(),
     }
     const found = validateMedicine(input)
