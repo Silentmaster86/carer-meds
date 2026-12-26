@@ -73,6 +73,28 @@ describe('App', () => {
     expect(card).toHaveTextContent('56 in stock on')
     expect(await db.medicines.count()).toBe(1)
   })
+
+  it('saves dose reminder times entered in the medicine form', async () => {
+    const user = userEvent.setup()
+    const repo = createRepository(db)
+    const me = await repo.addPerson({ name: 'Me', gpSurgery: '', pharmacy: '' })
+    renderApp(`/people/${me.id}/medicines/new`)
+    await user.type(await screen.findByLabelText('Medicine name'), 'Metformin')
+    await user.type(screen.getByLabelText('Units per day (as prescribed)'), '2')
+    await user.type(screen.getByLabelText('Units in stock'), '56')
+    await user.click(screen.getByRole('button', { name: 'Add time' }))
+    await user.click(screen.getByRole('button', { name: 'Add time' }))
+    expect(screen.getByLabelText('Time 1')).toHaveValue('08:00')
+    expect(screen.getByLabelText('Time 2')).toHaveValue('13:00')
+    await user.click(screen.getByRole('button', { name: 'Remove time 13:00' }))
+    await user.click(screen.getByRole('button', { name: 'Add time' }))
+    expect(screen.getByLabelText('Time 2')).toHaveValue('13:00')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+
+    const card = await screen.findByRole('article', { name: 'Metformin' })
+    expect(card).toHaveTextContent('Reminders at 08:00, 13:00')
+    expect((await db.medicines.toArray())[0].doseTimes).toEqual(['08:00', '13:00'])
+  })
 })
 
 const medicine = (name: string, stockUnits: number, stockCountedOn = todayIso()): MedicineInput => ({
@@ -129,9 +151,35 @@ describe('Today', () => {
     expect(screen.getByRole('article', { name: 'Ramipril' })).toHaveTextContent('Enough stock')
   })
 
+  it('lists today’s doses in time order and remembers which were taken', async () => {
+    const user = userEvent.setup()
+    const repo = createRepository(db)
+    const me = await repo.addPerson({ name: 'Me', gpSurgery: '', pharmacy: '' })
+    const ramipril = await repo.addMedicine(me.id, { ...medicine('Ramipril', 28), doseTimes: ['08:00', '20:00'] })
+    await repo.addMedicine(me.id, { ...medicine('Atorvastatin', 28), doseTimes: ['07:30'] })
+    await repo.addMedicine(me.id, medicine('Paracetamol', 28))
+    renderApp()
+
+    const doses = await screen.findByRole('region', { name: 'Doses today' })
+    const boxes = within(doses).getAllByRole('checkbox')
+    expect(boxes.map((b) => b.closest('label')?.textContent)).toEqual([
+      '07:30AtorvastatinMe',
+      '08:00RamiprilMe',
+      '20:00RamiprilMe',
+    ])
+    await user.click(within(doses).getByRole('checkbox', { name: /08:00.*Ramipril/ }))
+    await screen.findByRole('checkbox', { name: /08:00.*Ramipril/, checked: true })
+    expect(await repo.listDosesOn(todayIso())).toMatchObject([{ medicineId: ramipril.id, time: '08:00' }])
+    expect(await db.medicines.get(ramipril.id)).toMatchObject({ stockUnits: 28 })
+
+    await user.click(screen.getByRole('checkbox', { name: /08:00.*Ramipril/ }))
+    await screen.findByRole('checkbox', { name: /08:00.*Ramipril/, checked: false })
+    expect(await repo.listDosesOn(todayIso())).toEqual([])
+  })
+
   it('points to adding a person when there is no data yet', async () => {
     renderApp()
-    expect(await screen.findByText(/Add the people you care for/)).toBeInTheDocument()
+    expect(await screen.findByText(/Add yourself or the people you care for/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Add person' })).toHaveAttribute('href', '/people/new')
   })
 })
@@ -147,6 +195,16 @@ describe('Calendar and GP list', () => {
     expect(await screen.findByText('Order repeat prescription: Ramipril')).toBeInTheDocument()
     expect(screen.getByText('Runs out: Ramipril')).toBeInTheDocument()
     expect(document.querySelector(`time[datetime="${reorder}"]`)).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Download calendar file (.ics)' })).toBeInTheDocument()
+  })
+
+  it('offers the .ics download for daily dose reminders even without reorder dates', async () => {
+    const repo = createRepository(db)
+    const me = await repo.addPerson({ name: 'Me', gpSurgery: '', pharmacy: '' })
+    await repo.addMedicine(me.id, { ...medicine('Ramipril', 0), doseTimes: ['08:00'] })
+    renderApp('/calendar')
+
+    expect(await screen.findByText('Runs out: Ramipril')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download calendar file (.ics)' })).toBeInTheDocument()
   })
 

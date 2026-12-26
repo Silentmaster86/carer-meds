@@ -17,6 +17,7 @@ export interface Medicine {
   stockCountedOn: string
   reorderLeadDays: number
   notes: string
+  doseTimes?: string[]
   createdAt: string
 }
 
@@ -32,3 +33,12 @@ export interface Collection {
 export type PersonInput = Pick<Person, 'name' | 'gpSurgery' | 'pharmacy'>
 export type MedicineInput = Omit<Medicine, 'id' | 'personId' | 'createdAt'>
 export type CollectionInput = Pick<Collection, 'collectedOn' | 'units'>
+
+export interface Dose {
+  id: string
+  medicineId: string
+  personId: string
+  date: string
+  time: string
+  takenAt: string
+}

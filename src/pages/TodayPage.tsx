@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MedicineCard } from '../components/MedicineCard'
 import { useRepository } from '../db/RepositoryContext'
+import { doseId } from '../db/repository'
 import { forecast, SOON_DAYS, type StockStatus } from '../db/stock'
 import { todayIso } from '../db/validation'
 import { useI18n } from '../i18n/I18nContext'
@@ -14,9 +16,17 @@ const groups: { key: MessageKey; statuses: StockStatus[] }[] = [
 ]
 
 export function TodayPage() {
-  const { db } = useRepository()
+  const { db, repo } = useRepository()
   const { t } = useI18n()
-  const data = useLiveQuery(async () => ({ people: await db.people.toArray(), medicines: await db.medicines.toArray() }), [db])
+  const [ticked, setTicked] = useState<Record<string, boolean>>({})
+  const data = useLiveQuery(
+    async () => ({
+      people: await db.people.toArray(),
+      medicines: await db.medicines.toArray(),
+      doses: await repo.listDosesOn(todayIso()),
+    }),
+    [db, repo],
+  )
 
   if (!data) return null
   const today = todayIso()
@@ -24,6 +34,10 @@ export function TodayPage() {
   const items = data.medicines
     .map((medicine) => ({ medicine, forecast: forecast(medicine, today) }))
     .sort((a, b) => a.forecast.reorderOn.localeCompare(b.forecast.reorderOn) || a.medicine.name.localeCompare(b.medicine.name))
+  const taken = new Set(data.doses.map((d) => d.id))
+  const doses = data.medicines
+    .flatMap((medicine) => (medicine.doseTimes ?? []).map((time) => ({ medicine, time })))
+    .sort((a, b) => a.time.localeCompare(b.time) || a.medicine.name.localeCompare(b.medicine.name))
 
   return (
     <section>
@@ -42,6 +56,39 @@ export function TodayPage() {
         </>
       ) : (
         <>
+          {doses.length > 0 && (
+            <section aria-labelledby="today-doses">
+              <h2 id="today-doses">{t('dosesToday')}</h2>
+              <ul className="doses">
+                {doses.map(({ medicine, time }) => {
+                  const id = doseId(medicine.id, today, time)
+                  return (
+                    <li key={id}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={ticked[id] ?? taken.has(id)}
+                          onChange={(e) => {
+                            const checked = e.target.checked
+                            setTicked((s) => ({ ...s, [id]: checked }))
+                            repo
+                              .setDoseTaken(medicine.id, today, time, checked)
+                              .catch(() => setTicked((s) => ({ ...s, [id]: !checked })))
+                          }}
+                        />
+                        <time>{time}</time>
+                        <span>
+                          {[medicine.name, medicine.strength].filter(Boolean).join(' ')}
+                          <small>{names.get(medicine.personId)}</small>
+                        </span>
+                      </label>
+                    </li>
+                  )
+                })}
+              </ul>
+              <p className="hint">{t('dosesHint')}</p>
+            </section>
+          )}
           <p className="hint">{t('todayIntro')}</p>
           {groups.map(({ key, statuses }, index) => {
             const group = items.filter((i) => statuses.includes(i.forecast.status))

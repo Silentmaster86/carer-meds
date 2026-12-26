@@ -38,4 +38,27 @@ describe('buildIcs', () => {
     const unfolded = ics.replace(/\r\n /g, '')
     expect(unfolded).toContain('SUMMARY:Zamów receptę: Metformina 500 mg\\; tabletki\\, 2 dziennie\\\\ druga linia\\nż')
   })
+
+  it('writes a daily timed event with a reminder at the dose time', () => {
+    const ics = buildIcs(
+      [{ uid: 'm1-dose-0800@carer-meds', date: '2026-12-26', time: '08:00', daily: true, summary: 'Take Ramipril (Mum)', description: 'Daily' }],
+      now,
+    )
+    const lines = ics.split('\r\n')
+    expect(lines.slice(4, 15)).toEqual([
+      'BEGIN:VEVENT',
+      'UID:m1-dose-0800@carer-meds',
+      'DTSTAMP:20261226T101530Z',
+      'DTSTART:20261226T080000',
+      'DURATION:PT15M',
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:Take Ramipril (Mum)',
+      'DESCRIPTION:Daily',
+      'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+    ])
+    expect(lines).toContain('TRIGGER:PT0M')
+    expect(lines).not.toContain('DTEND;VALUE=DATE:20261227')
+  })
 })

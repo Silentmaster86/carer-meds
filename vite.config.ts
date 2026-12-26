@@ -39,7 +39,7 @@ export default defineConfig({
       manifest: {
         name: 'Carer Meds',
         short_name: 'Carer Meds',
-        description: 'Track medicine stock for the people you care for and know when to reorder repeat prescriptions.',
+        description: 'Track medicines for yourself or the people you care for: daily dose reminders, stock and repeat prescription dates.',
         theme_color: '#0b6e4f',
         background_color: '#f6f7f9',
         display: 'standalone',

@@ -28,6 +28,9 @@ export function MedicineCard({ medicine, today, personName }: { medicine: Medici
       {personName && <span>{personName}</span>}
       {medicine.form && <span>{medicine.form}</span>}
       <span>{t('perDay', { units: formatNumber(medicine.unitsPerDay) })}</span>
+      {(medicine.doseTimes ?? []).length > 0 && (
+        <span>{t('doseTimesAt', { times: (medicine.doseTimes ?? []).join(', ') })}</span>
+      )}
       <span>{t('inStock', { units: formatNumber(medicine.stockUnits), date: formatDate(medicine.stockCountedOn) })}</span>
       {f.status !== 'out' && medicine.stockCountedOn < today && (
         <span>{t('unitsLeftToday', { units: formatNumber(f.unitsLeft) })}</span>

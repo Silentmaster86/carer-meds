@@ -3,6 +3,8 @@ export interface CalendarEvent {
   date: string
   summary: string
   description: string
+  time?: string
+  daily?: boolean
 }
 
 const encoder = new TextEncoder()
@@ -41,15 +43,17 @@ export function buildIcs(events: CalendarEvent[], now = new Date()): string {
       'BEGIN:VEVENT',
       `UID:${event.uid}`,
       `DTSTAMP:${stamp(now)}`,
-      `DTSTART;VALUE=DATE:${compactDate(event.date)}`,
-      `DTEND;VALUE=DATE:${compactDate(nextDay(event.date))}`,
+      ...(event.time
+        ? [`DTSTART:${compactDate(event.date)}T${event.time.replace(':', '')}00`, 'DURATION:PT15M']
+        : [`DTSTART;VALUE=DATE:${compactDate(event.date)}`, `DTEND;VALUE=DATE:${compactDate(nextDay(event.date))}`]),
+      ...(event.daily ? ['RRULE:FREQ=DAILY'] : []),
       `SUMMARY:${escapeText(event.summary)}`,
       `DESCRIPTION:${escapeText(event.description)}`,
       'TRANSP:TRANSPARENT',
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
       `DESCRIPTION:${escapeText(event.summary)}`,
-      'TRIGGER:PT9H',
+      event.time ? 'TRIGGER:PT0M' : 'TRIGGER:PT9H',
       'END:VALARM',
       'END:VEVENT',
     )

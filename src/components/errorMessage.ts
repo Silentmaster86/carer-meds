@@ -8,6 +8,7 @@ const keys: Record<string, MessageKey> = {
   date: 'errorDate',
   future: 'errorFuture',
   beforeCount: 'errorBeforeCount',
+  times: 'errorTimes',
 }
 
 export const errorMessageKey = (code: string | undefined): MessageKey | undefined => (code ? keys[code] : undefined)
