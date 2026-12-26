@@ -28,6 +28,7 @@ function CollectionForm({ medicine }: { medicine: Medicine }) {
   const today = todayIso()
   const [values, setValues] = useState({ collectedOn: today, units: '' })
   const [errors, setErrors] = useState<FieldErrors<CollectionInput>>({})
+  const [saving, setSaving] = useState(false)
   const formRef = useFocusFirstError(errors)
   const collections = useLiveQuery(() => repo.listCollections(medicine.id), [repo, medicine.id])
   const back = `/people/${medicine.personId}`
@@ -45,10 +46,16 @@ function CollectionForm({ medicine }: { medicine: Medicine }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
+    if (saving) return
     setErrors(preview)
     if (hasErrors(preview)) return
-    await repo.recordCollection(medicine.id, input)
-    navigate(back)
+    setSaving(true)
+    try {
+      await repo.recordCollection(medicine.id, input)
+      navigate(back)
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -75,7 +82,9 @@ function CollectionForm({ medicine }: { medicine: Medicine }) {
           {before !== undefined && !preview.units && t('collectionPreview', { units: formatNumber(before + input.units) })}
         </p>
         <div className="actions">
-          <button type="submit">{t('save')}</button>
+          <button type="submit" disabled={saving}>
+            {t('save')}
+          </button>
           <Link to={back}>{t('cancel')}</Link>
         </div>
       </form>
