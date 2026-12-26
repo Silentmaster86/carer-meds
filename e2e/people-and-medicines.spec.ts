@@ -73,3 +73,41 @@ test('Today shows what to reorder and a pharmacy collection tops up the stock', 
   const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(width).toBeLessThanOrEqual(0)
 })
+
+test('the calendar exports an .ics reminder and the GP list is printable', async ({ page }) => {
+  await page.goto('/people/new')
+  await page.getByLabel('Name').fill('Mum')
+  await page.getByLabel(/^GP surgery/).fill('Riverside Surgery')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('link', { name: 'Add medicine' }).click()
+  await page.getByLabel('Medicine name').fill('Ramipril')
+  await page.getByLabel(/^Strength/).fill('5 mg')
+  await page.getByLabel('Units per day (as prescribed)').fill('1')
+  await page.getByLabel('Units in stock').fill('28')
+  await page.getByRole('button', { name: 'Save' }).click()
+
+  await page.getByRole('link', { name: 'Medicine list for the GP' }).click()
+  await expect(page.getByRole('heading', { name: 'Medicine list: Mum' })).toBeVisible()
+  await expect(page.getByRole('row', { name: /Ramipril/ })).toContainText('5 mg')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden()
+  await page.emulateMedia({ media: 'screen' })
+
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Calendar' }).click()
+  await expect(page.getByText('Order repeat prescription: Ramipril 5 mg')).toBeVisible()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download calendar file (.ics)' }).click(),
+  ])
+  expect(download.suggestedFilename()).toBe('carer-meds-reminders.ics')
+  const stream = await download.createReadStream()
+  let ics = ''
+  for await (const chunk of stream) ics += chunk
+  expect(ics).toContain('BEGIN:VEVENT')
+  expect(ics).toContain('SUMMARY:Order repeat prescription: Ramipril 5 mg (Mum)')
+  expect(ics).toContain('TRIGGER:PT9H')
+
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(width).toBeLessThanOrEqual(0)
+})

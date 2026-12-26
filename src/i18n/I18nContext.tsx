@@ -9,6 +9,7 @@ interface I18nValue {
   t: (key: MessageKey, vars?: Record<string, string | number>) => string
   formatNumber: (value: number) => string
   formatDate: (iso: string) => string
+  formatMonth: (iso: string) => string
 }
 
 const I18nContext = createContext<I18nValue | null>(null)
@@ -48,6 +49,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
           new Date(`${iso}T00:00:00Z`),
         ),
+      formatMonth: (iso) =>
+        new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)),
     }
   }, [lang, setLang])
 

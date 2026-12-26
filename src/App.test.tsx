@@ -136,6 +136,37 @@ describe('Today', () => {
   })
 })
 
+describe('Calendar and GP list', () => {
+  it('lists upcoming dates by month and offers an .ics download', async () => {
+    const repo = createRepository(db)
+    const mum = await repo.addPerson({ name: 'Mum', gpSurgery: '', pharmacy: '' })
+    await repo.addMedicine(mum.id, medicine('Ramipril', 10))
+    renderApp('/calendar')
+
+    const reorder = addDays(todayIso(), 3)
+    expect(await screen.findByText('Order repeat prescription: Ramipril')).toBeInTheDocument()
+    expect(screen.getByText('Runs out: Ramipril')).toBeInTheDocument()
+    expect(document.querySelector(`time[datetime="${reorder}"]`)).not.toBeNull()
+    expect(screen.getByRole('button', { name: 'Download calendar file (.ics)' })).toBeInTheDocument()
+  })
+
+  it('shows a printable list of medicines as entered', async () => {
+    const repo = createRepository(db)
+    const mum = await repo.addPerson({ name: 'Mum', gpSurgery: 'Riverside Surgery', pharmacy: '' })
+    await repo.addMedicine(mum.id, { ...medicine('Metformin', 56), strength: '500 mg', unitsPerDay: 0.5, notes: 'With food' })
+    renderApp(`/people/${mum.id}`)
+
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('link', { name: 'Medicine list for the GP' }))
+    expect(await screen.findByRole('heading', { name: 'Medicine list: Mum' })).toBeInTheDocument()
+    expect(screen.getByText('Riverside Surgery')).toBeInTheDocument()
+    const row = screen.getByRole('row', { name: /Metformin/ })
+    expect(row).toHaveTextContent('500 mg')
+    expect(row).toHaveTextContent('0.5')
+    expect(row).toHaveTextContent('With food')
+  })
+})
+
 describe('detectLanguage', () => {
   it('prefers the stored choice, then a Polish browser, then English', () => {
     expect(detectLanguage('en', ['pl-PL'])).toBe('en')

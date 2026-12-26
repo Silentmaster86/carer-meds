@@ -38,6 +38,7 @@ export function PersonPage() {
           )}
         </dl>
       )}
+      {medicines.length > 0 && <Link to={`/people/${person.id}/list`}>{t('gpListLink')}</Link>}
       <div className="section-head">
         <h2>{t('medicinesTitle')}</h2>
         <Link className="button" to={`/people/${person.id}/medicines/new`}>
