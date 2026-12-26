@@ -43,7 +43,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       setLang,
       t: (key, vars) =>
         messages[lang][key].replace(/\{(\w+)\}/g, (match, name: string) => String(vars?.[name] ?? match)),
-      formatNumber: (n) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(n),
+      formatNumber: (n) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(n),
       formatDate: (iso) =>
         new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
           new Date(`${iso}T00:00:00Z`),
