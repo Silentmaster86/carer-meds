@@ -132,9 +132,9 @@ test('someone taking their own medicine gets daily reminders and ticks off doses
   await page.getByLabel('Units per day (as prescribed)').fill('2')
   await page.getByLabel('Units in stock').fill('56')
   await page.getByRole('button', { name: 'Add time' }).click()
-  await page.getByLabel('Time 1').fill('08:00')
+  await page.getByLabel('Time 1', { exact: true }).fill('08:00')
   await page.getByRole('button', { name: 'Add time' }).click()
-  await page.getByLabel('Time 2').fill('20:00')
+  await page.getByLabel('Time 2', { exact: true }).fill('20:00')
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page.getByRole('article', { name: 'Metformin' })).toContainText('Reminders at 08:00, 20:00')
 
