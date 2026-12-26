@@ -25,7 +25,7 @@ const en = {
   calendarRunsOut: 'Runs out: {medicine}',
   downloadIcs: 'Download calendar file (.ics)',
   downloadIcsHint:
-    'Open the file on your phone to add the reminders to your calendar: one on each reorder date and a daily one at each dose time. Download it again after changing medicines. The file is created on this device and not sent anywhere.',
+    'Open the file on your phone to add the reminders to your calendar: one on each reorder date and a daily one at each dose time. Download it again after adding medicines. If you change or remove a dose time, also delete the old reminder in your calendar. The file is created on this device and not sent anywhere.',
   icsSummary: 'Order repeat prescription: {medicine} ({person})',
   icsDescription: 'Stock runs out on {date}. Estimated by Carer Meds from the stock you entered.',
   gpListLink: 'Medicine list for the GP',
@@ -146,7 +146,7 @@ const pl: Record<MessageKey, string> = {
   calendarRunsOut: 'Koniec zapasu: {medicine}',
   downloadIcs: 'Pobierz plik kalendarza (.ics)',
   downloadIcsHint:
-    'Otwórz plik w telefonie, aby dodać przypomnienia do kalendarza: w dniu zamówienia każdej recepty i codziennie o godzinach dawek. Po zmianie leków pobierz plik ponownie. Plik powstaje na tym urządzeniu i nie jest nigdzie wysyłany.',
+    'Otwórz plik w telefonie, aby dodać przypomnienia do kalendarza: w dniu zamówienia każdej recepty i codziennie o godzinach dawek. Po dodaniu leków pobierz plik ponownie. Jeśli zmienisz lub usuniesz godzinę dawki, usuń też stare przypomnienie z kalendarza. Plik powstaje na tym urządzeniu i nie jest nigdzie wysyłany.',
   icsSummary: 'Zamów receptę: {medicine} ({person})',
   icsDescription: 'Zapas skończy się {date}. Szacunek Carer Meds na podstawie wpisanego zapasu.',
   gpListLink: 'Lista leków dla lekarza',
