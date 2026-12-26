@@ -55,10 +55,10 @@ export function GpListPage() {
                 {medicines.map((m) => (
                   <tr key={m.id}>
                     <th scope="row">{m.name}</th>
-                    <td>{m.strength}</td>
-                    <td>{m.form}</td>
-                    <td>{formatNumber(m.unitsPerDay)}</td>
-                    <td>{m.notes}</td>
+                    <td data-label={t('columnStrength')}>{m.strength}</td>
+                    <td data-label={t('columnForm')}>{m.form}</td>
+                    <td data-label={t('columnUnitsPerDay')}>{formatNumber(m.unitsPerDay)}</td>
+                    <td data-label={t('columnNotes')}>{m.notes}</td>
                   </tr>
                 ))}
               </tbody>

@@ -111,3 +111,13 @@ test('the calendar exports an .ics reminder and the GP list is printable', async
   const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(width).toBeLessThanOrEqual(0)
 })
+
+test('the app runs under the production security headers', async ({ page }) => {
+  const errors: string[] = []
+  page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()))
+  page.on('pageerror', (err) => errors.push(err.message))
+  const response = await page.goto('/')
+  expect(response?.headers()['content-security-policy']).toContain("default-src 'self'")
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  expect(errors).toEqual([])
+})
