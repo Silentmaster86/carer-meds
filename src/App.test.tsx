@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './App'
 import { CarerMedsDb } from './db/db'
 import { RepositoryProvider } from './db/RepositoryContext'
@@ -178,6 +179,27 @@ describe('Today', () => {
     await user.click(screen.getByRole('checkbox', { name: /08:00.*Ramipril/ }))
     await screen.findByRole('checkbox', { name: /08:00.*Ramipril/, checked: false })
     expect(await repo.listDosesOn(todayIso())).toEqual([])
+  })
+
+  it('starts a fresh dose checklist when the day changes while Today is open', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    try {
+      vi.setSystemTime(new Date(2026, 11, 26, 23, 59, 30))
+      const repo = createRepository(db)
+      const me = await repo.addPerson({ name: 'Me', gpSurgery: '', pharmacy: '' })
+      const ramipril = await repo.addMedicine(me.id, { ...medicine('Ramipril', 28), doseTimes: ['08:00'] })
+      await repo.setDoseTaken(ramipril.id, '2026-12-26', '08:00', true)
+      renderApp()
+      expect(await screen.findByRole('checkbox', { name: /08:00.*Ramipril/, checked: true })).toBeInTheDocument()
+
+      vi.setSystemTime(new Date(2026, 11, 27, 0, 0, 5))
+      act(() => {
+        window.dispatchEvent(new Event('focus'))
+      })
+      expect(await screen.findByRole('checkbox', { name: /08:00.*Ramipril/, checked: false })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('points to adding a person when there is no data yet', async () => {

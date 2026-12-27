@@ -5,6 +5,7 @@ import { MedicineCard } from '../components/MedicineCard'
 import { useRepository } from '../db/RepositoryContext'
 import { doseId } from '../db/repository'
 import { forecast, SOON_DAYS, type StockStatus } from '../db/stock'
+import { useToday } from '../db/useToday'
 import { todayIso } from '../db/validation'
 import { useI18n } from '../i18n/I18nContext'
 import type { MessageKey } from '../i18n/messages'
@@ -18,18 +19,18 @@ const groups: { key: MessageKey; statuses: StockStatus[] }[] = [
 export function TodayPage() {
   const { db, repo } = useRepository()
   const { t } = useI18n()
+  const today = useToday()
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const data = useLiveQuery(
     async () => ({
       people: await db.people.toArray(),
       medicines: await db.medicines.toArray(),
-      doses: await repo.listDosesOn(todayIso()),
+      doses: await repo.listDosesOn(today),
     }),
-    [db, repo],
+    [db, repo, today],
   )
 
   if (!data) return null
-  const today = todayIso()
   const names = new Map(data.people.map((p) => [p.id, p.name]))
   const items = data.medicines
     .map((medicine) => ({ medicine, forecast: forecast(medicine, today) }))
